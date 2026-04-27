@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日本語文法練習</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif; background: #F2F2F7; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+#app { width: 100%; max-width: 480px; }
+.card { background: #fff; border-radius: 20px; padding: 28px 20px; box-shadow: 0 2px 20px rgba(0,0,0,0.08); }
+.menu-title { font-size: 22px; font-weight: 700; color: #1C1C1E; margin-bottom: 4px; }
+.menu-sub { font-size: 13px; color: #8E8E93; margin-bottom: 24px; }
+.section-label { font-size: 11px; font-weight: 600; color: #8E8E93; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; margin-top: 20px; }
+.menu-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 16px 18px; background: #F2F2F7; border: none; border-radius: 14px; font-size: 15px; font-weight: 600; color: #1C1C1E; cursor: pointer; margin-bottom: 10px; transition: background 0.15s; }
+.menu-btn:hover:not(:disabled) { background: #E5E5EA; }
+.menu-btn:disabled { opacity: 0.4; cursor: default; }
+.badge { font-size: 12px; font-weight: 600; background: #007AFF; color: #fff; border-radius: 20px; padding: 2px 10px; white-space: nowrap; flex-shrink: 0; }
+.badge-red { background: #FF3B30; }
+.badge-green { background: #34C759; }
+.badge-orange { background: #FF9500; }
+.badge-purple { background: #AF52DE; }
+.badge-teal { background: #5AC8FA; }
+.wrong-banner { background: #FFF3F3; border: 1px solid #FFD0D0; border-radius: 12px; padding: 12px 16px; font-size: 13px; color: #FF3B30; font-weight: 600; margin-bottom: 10px; }
+.drill-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.drill-mode-label { font-size: 12px; font-weight: 600; color: #8E8E93; }
+.drill-progress-text { font-size: 12px; color: #8E8E93; }
+.progress-bar { height: 4px; background: #E5E5EA; border-radius: 2px; margin-bottom: 14px; overflow: hidden; }
+.progress-fill { height: 100%; background: #007AFF; border-radius: 2px; transition: width 0.3s; }
+.score-row { display: flex; gap: 10px; margin-bottom: 20px; }
+.score-chip { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+.score-chip-c { background: #E8F8ED; color: #34C759; }
+.score-chip-w { background: #FFF0F0; color: #FF3B30; }
+.question-box { min-height: 90px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.sentence { font-size: 19px; line-height: 1.9; color: #1C1C1E; text-align: center; font-weight: 500; }
+.blank { display: inline-block; min-width: 80px; border-bottom: 2.5px solid #007AFF; text-align: center; font-weight: 700; padding-bottom: 1px; transition: color 0.2s, border-color 0.2s; }
+.blank-correct { color: #34C759; border-color: #34C759; }
+.blank-wrong { color: #FF3B30; border-color: #FF3B30; }
+.translation-hint { font-size: 12px; color: #AEAEB2; text-align: center; margin-bottom: 18px; font-style: italic; }
+.choices { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; justify-content: center; }
+.choice-btn { padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; background: #F2F2F7; border: 2px solid transparent; color: #1C1C1E; transition: all 0.15s; min-width: 72px; }
+.choice-btn:hover:not(:disabled) { background: #E5E5EA; }
+.choice-correct { background: #E8F8ED; color: #34C759; border-color: #34C759; }
+.choice-wrong { background: #FFF0F0; color: #FF3B30; border-color: #FF3B30; }
+.hint-box { font-size: 12px; color: #8E8E93; text-align: center; margin-bottom: 12px; }
+.exp-box { border-radius: 12px; padding: 14px 16px; font-size: 13px; line-height: 1.7; margin-bottom: 16px; display: flex; gap: 10px; align-items: flex-start; }
+.exp-box-correct { background: #E8F8ED; color: #1C7A3A; }
+.exp-box-wrong { background: #FFF0F0; color: #C0392B; }
+.exp-icon { font-weight: 700; font-size: 15px; flex-shrink: 0; margin-top: 2px; }
+.exp-grammar { font-weight: 700; margin-bottom: 4px; }
+.exp-translation { font-size: 12px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(0,0,0,0.08); opacity: 0.85; }
+.btn-blue { width: 100%; padding: 15px; background: #007AFF; color: #fff; border: none; border-radius: 14px; font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+.btn-gray { width: 100%; padding: 15px; background: #F2F2F7; color: #1C1C1E; border: none; border-radius: 14px; font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+.btn-red { width: 100%; padding: 15px; background: #FFF0F0; color: #FF3B30; border: none; border-radius: 14px; font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+.btn-ghost { width: 100%; padding: 12px; background: transparent; color: #8E8E93; border: none; font-size: 14px; cursor: pointer; margin-top: 4px; }
+.result-emoji { font-size: 52px; text-align: center; margin-bottom: 8px; }
+.result-score { font-size: 52px; font-weight: 800; text-align: center; color: #1C1C1E; }
+.result-label { font-size: 15px; color: #8E8E93; text-align: center; margin-bottom: 24px; }
+.review-list { display: flex; flex-direction: column; gap: 10px; max-height: 380px; overflow-y: auto; margin-bottom: 16px; }
+.review-item { padding: 12px 14px; background: #F9F9F9; border-radius: 10px; border-left: 3px solid #ccc; }
+.review-item-correct { border-left-color: #34C759; }
+.review-item-wrong { border-left-color: #FF3B30; }
+.review-sentence { font-size: 14px; color: #1C1C1E; margin-bottom: 3px; font-weight: 500; }
+.review-translation { font-size: 12px; color: #636366; margin-bottom: 3px; }
+.review-wrong-text { font-size: 12px; color: #FF3B30; margin-bottom: 3px; }
+.review-exp { font-size: 12px; color: #636366; line-height: 1.5; }
+.review-section-title { font-size: 12px; font-weight: 600; color: #8E8E93; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const ALL_QUESTIONS = [
+  // ══════════════════════════════
+  // ために vs ように (40題)
+  // ══════════════════════════════
+  { id:1, category:"ために vs ように", sentence:"日本語が上手になる（　）、毎日練習している。", translation:"为了日语变好，每天在练习。", answer:"ように", choices:["ために","ように"], hint:"前接状态动词「なる」", grammar:"状態動詞＋ように", explanation:"「なる」是状态变化动词，不表示意志，接「ように」表示以该状态为目标。" },
+  { id:2, category:"ために vs ように", sentence:"健康を保つ（　）、毎日運動している。", translation:"为了保持健康，每天运动。", answer:"ために", choices:["ために","ように"], hint:"前接意志动词「保つ」", grammar:"意志動詞＋ために", explanation:"「保つ」是意志动词，明确的目的用「ために」。" },
+  { id:3, category:"ために vs ように", sentence:"風邪をひかない（　）、手をよく洗う。", translation:"为了不感冒，认真洗手。", answer:"ように", choices:["ために","ように"], hint:"前接ない形", grammar:"ない形＋ように", explanation:"ない形接「ように」，表示努力使某事不发生。" },
+  { id:4, category:"ために vs ように", sentence:"試験に合格する（　）、毎日勉強した。", translation:"为了通过考试，每天学习。", answer:"ために", choices:["ために","ように"], hint:"前接意志动词「合格する」", grammar:"意志動詞＋ために", explanation:"「合格する」是说话人有意志实现的目标，用「ために」。" },
+  { id:5, category:"ために vs ように", sentence:"漢字が書ける（　）、毎日練習している。", translation:"为了能写汉字，每天练习。", answer:"ように", choices:["ために","ように"], hint:"前接可能动词「書ける」", grammar:"可能動詞＋ように", explanation:"可能动词接「ように」，表示以获得某种能力为目标。" },
+  { id:6, category:"ために vs ように", sentence:"もっとよく聞こえる（　）、前の席に座った。", translation:"为了能听得更清楚，坐到了前面。", answer:"ように", choices:["ために","ように"], hint:"「聞こえる」是可能动词", grammar:"可能動詞＋ように", explanation:"「聞こえる」本身就是可能形式，接「ように」表示以该状态为目标。" },
+  { id:7, category:"ために vs ように", sentence:"夢を実現する（　）、諦めずに努力し続けた。", translation:"为了实现梦想，不放弃地持续努力。", answer:"ために", choices:["ために","ように"], hint:"前接意志动词「実現する」", grammar:"意志動詞＋ために", explanation:"「実現する」是意志动词，明确目的用「ために」。" },
+  { id:8, category:"ために vs ように", sentence:"遅刻しない（　）、アラームを三つセットした。", translation:"为了不迟到，设置了三个闹钟。", answer:"ように", choices:["ために","ように"], hint:"前接ない形", grammar:"ない形＋ように", explanation:"ない形接「ように」，努力避免迟到发生。" },
+  { id:9, category:"ために vs ように", sentence:"子供が安心して遊べる（　）、公園を整備した。", translation:"为了让孩子能安心玩耍，整修了公园。", answer:"ように", choices:["ために","ように"], hint:"前接可能动词「遊べる」", grammar:"可能動詞＋ように", explanation:"「遊べる」是可能动词，以实现某状态为目标用「ように」。" },
+  { id:10, category:"ために vs ように", sentence:"将来に備える（　）、今から貯金している。", translation:"为了应对未来，从现在开始存钱。", answer:"ために", choices:["ために","ように"], hint:"前接意志动词「備える」", grammar:"意志動詞＋ために", explanation:"「備える」是主动意志行为，明确目的用「ために」。" },
+  { id:11, category:"ために vs ように", sentence:"英語が話せる（　）、毎日単語を覚えている。", translation:"为了能说英语，每天在背单词。", answer:"ように", choices:["ために","ように"], hint:"前接可能动词「話せる」", grammar:"可能動詞＋ように", explanation:"「話せる」是可能动词，以获得能力为目标用「ように」。" },
+  { id:12, category:"ために vs ように", sentence:"体重を落とす（　）、食事制限をしている。", translation:"为了减重，在控制饮食。", answer:"ために", choices:["ために","ように"], hint:"前接意志动词「落とす」", grammar:"意志動詞＋ために", explanation:"「落とす」是意志动词，用「ために」表示目的。" },
+  { id:13, category:"ために vs ように", sentence:"道に迷わない（　）、地図を持って出かけた。", translation:"为了不迷路，带着地图出门了。", answer:"ように", choices:["ために","ように"], hint:"前接ない形「迷わない」", grammar:"ない形＋ように", explanation:"ない形接「ように」，努力避免某事发生。" },
+  { id:14, category:"ために vs ように", sentence:"家族を養う（　）、一生懸命働いている。", translation:"为了养家，拼命工作。", answer:"ために", choices:["ために","ように"], hint:"前接意志动词「養う」", grammar:"意志動詞＋ために", explanation:"「養う」是主动意志行为，用「ために」表示目的。" },
+  { id:15, category:"ために vs ように", sentence:"字が読める（　）、大きく書いてください。", translation:"为了能看清字，请写大一点。", answer:"ように", choices:["ために","ように"], hint:"前接可能动词「読める」", grammar:"可能動詞＋ように", explanation:"「読める」是可能动词，接「ように」表示以该状态为目标。" },
+  { id:16, category:"ために vs ように", sentence:"プロジェクトを成功させる（　）、チーム全員で取り組んだ。", translation:"为了使项目成功，全队一起努力。", answer:"ために", choices:["ために","ように"], hint:"意志动词「成功させる」", grammar:"意志動詞＋ために", explanation:"「成功させる」是使役形意志动词，明确目的用「ために」。" },
+  { id:17, category:"ために vs ように", sentence:"忘れない（　）、メモを取った。", translation:"为了不忘记，做了笔记。", answer:"ように", choices:["ために","ように"], hint:"前接ない形「忘れない」", grammar:"ない形＋ように", explanation:"ない形接「ように」，表示努力避免遗忘。" },
+  { id:18, category:"ために vs ように", sentence:"新しい仕事を見つける（　）、毎日求人サイトをチェックしている。", translation:"为了找到新工作，每天浏览招聘网站。", answer:"ために", choices:["ために","ように"], hint:"意志动词「見つける」", grammar:"意志動詞＋ために", explanation:"「見つける」是意志动词，用「ために」表示明确目的。" },
+  { id:19, category:"ために vs ように", sentence:"肌荒れしない（　）、毎晩スキンケアをしている。", translation:"为了不让皮肤变差，每晚做护肤。", answer:"ように", choices:["ために","ように"], hint:"前接ない形", grammar:"ない形＋ように", explanation:"ない形接「ように」，努力维持良好状态。" },
+  { id:20, category:"ために vs ように", sentence:"早く泳げる（　）、毎日プールに通っている。", translation:"为了能快速游泳，每天去游泳池。", answer:"ように", choices:["ために","ように"], hint:"前接可能动词「泳げる」", grammar:"可能動詞＋ように", explanation:"可能动词接「ように」，以获得能力为目标。" },
+  { id:21, category:"ために vs ように", sentence:"老後に備える（　）、保険に入った。", translation:"为了应对老年，买了保险。", answer:"ために", choices:["ために","ように"], hint:"意志动词「備える」", grammar:"意志動詞＋ために", explanation:"意志动词接「ために」，表示明确的目的与手段关系。" },
+  { id:22, category:"ために vs ように", sentence:"お客様に失礼がない（　）、挨拶の練習をした。", translation:"为了对客人不失礼，练习了问候。", answer:"ように", choices:["ために","ように"], hint:"前接ない形「失礼がない」", grammar:"ない形＋ように", explanation:"ない形接「ように」，努力避免失礼的情况发生。" },
+  { id:23, category:"ために vs ように", sentence:"海外旅行に行く（　）、パスポートを取った。", translation:"为了去海外旅行，办了护照。", answer:"ために", choices:["ために","ように"], hint:"意志动词「行く」", grammar:"意志動詞＋ために", explanation:"「行く」是意志动词，明确目的与手段关系用「ために」。" },
+  { id:24, category:"ために vs ように", sentence:"車に乗れる（　）、自動車学校に通っている。", translation:"为了能开车，在上驾校。", answer:"ように", choices:["ために","ように"], hint:"前接可能动词「乗れる」", grammar:"可能動詞＋ように", explanation:"可能动词接「ように」，以获得开车能力为目标。" },
+  { id:25, category:"ために vs ように", sentence:"会社の利益を上げる（　）、新しい戦略を立てた。", translation:"为了提高公司利润，制定了新策略。", answer:"ために", choices:["ために","ように"], hint:"意志动词「上げる」", grammar:"意志動詞＋ために", explanation:"「上げる」是意志动词，明确目的用「ために」。" },
+  { id:26, category:"ために vs ように", sentence:"転ばない（　）、ゆっくり歩いた。", translation:"为了不摔倒，慢慢走了。", answer:"ように", choices:["ために","ように"], hint:"前接ない形「転ばない」", grammar:"ない形＋ように", explanation:"ない形接「ように」，努力避免摔倒。" },
+  { id:27, category:"ために vs ように", sentence:"ピアノが弾ける（　）、毎日練習している。", translation:"为了能弹钢琴，每天练习。", answer:"ように", choices:["ために","ように"], hint:"前接可能动词「弾ける」", grammar:"可能動詞＋ように", explanation:"可能动词接「ように」，表示以获得弹奏能力为目标。" },
+  { id:28, category:"ために vs ように", sentence:"事故を防ぐ（　）、安全確認を徹底した。", translation:"为了防止事故，彻底落实了安全确认。", answer:"ために", choices:["ために","ように"], hint:"意志动词「防ぐ」", grammar:"意志動詞＋ために", explanation:"「防ぐ」是意志动词，用「ために」表示明确目的。" },
+  { id:29, category:"ために vs ように", sentence:"お腹を壊さない（　）、生ものは食べなかった。", translation:"为了不拉肚子，没有吃生食。", answer:"ように", choices:["ために","ように"], hint:"前接ない形「壊さない」", grammar:"ない形＋ように", explanation:"ない形接「ように」，努力避免肠胃不适。" },
+  { id:30, category:"ために vs ように", sentence:"会社を大きくする（　）、毎日努力している。", translation:"为了壮大公司，每天努力。", answer:"ために", choices:["ために","ように"], hint:"意志动词「大きくする」", grammar:"意志動詞＋ために", explanation:"「大きくする」是意志动词，明确目的用「ために」。" },
+  { id:31, category:"ために vs ように", sentence:"もっと速く走れる（　）、トレーニングを続けている。", translation:"为了能跑得更快，持续在训练。", answer:"ように", choices:["ために","ように"], hint:"可能动词「走れる」", grammar:"可能動詞＋ように", explanation:"可能动词接「ように」，以提升跑步能力为目标。" },
+  { id:32, category:"ために vs ように", sentence:"資格を取る（　）、専門学校に通い始めた。", translation:"为了取得资格证，开始去专科学校。", answer:"ために", choices:["ために","ように"], hint:"意志动词「取る」", grammar:"意志動詞＋ために", explanation:"「取る」是意志动词，用「ために」表示目的。" },
+  { id:33, category:"ために vs ように", sentence:"仕事でミスをしない（　）、ダブルチェックをしている。", translation:"为了工作不出差错，进行双重确认。", answer:"ように", choices:["ために","ように"], hint:"前接ない形「ミスをしない」", grammar:"ない形＋ように", explanation:"ない形接「ように」，努力避免错误发生。" },
+  { id:34, category:"ために vs ように", sentence:"世界平和を実現する（　）、多くの人が活動している。", translation:"为了实现世界和平，很多人在行动。", answer:"ために", choices:["ために","ように"], hint:"意志动词「実現する」", grammar:"意志動詞＋ために", explanation:"「実現する」是意志动词，用「ために」表示明确目的。" },
+  { id:35, category:"ために vs ように", sentence:"キャンセルにならない（　）、前日に確認の電話をした。", translation:"为了不被取消，前一天打了确认电话。", answer:"ように", choices:["ために","ように"], hint:"前接ない形「ならない」", grammar:"ない形＋ように", explanation:"ない形接「ように」，努力避免预约被取消。" },
+  { id:36, category:"ために vs ように", sentence:"新しい市場を開拓する（　）、海外に進出した。", translation:"为了开拓新市场，进军了海外。", answer:"ために", choices:["ために","ように"], hint:"意志动词「開拓する」", grammar:"意志動詞＋ために", explanation:"「開拓する」是意志动词，目的与手段关系用「ために」。" },
+  { id:37, category:"ために vs ように", sentence:"子供が迷子になない（　）、手をつないで歩いた。", translation:"为了不让孩子走失，牵着手走路。", answer:"ように", choices:["ために","ように"], hint:"前接ない形「ならない」", grammar:"ない形＋ように", explanation:"ない形接「ように」，努力避免孩子走失。" },
+  { id:38, category:"ために vs ように", sentence:"睡眠の質を上げる（　）、就寝前のスマホをやめた。", translation:"为了提高睡眠质量，睡前不再看手机。", answer:"ために", choices:["ために","ように"], hint:"意志动词「上げる」", grammar:"意志動詞＋ために", explanation:"「上げる」是意志动词，明确目的用「ために」。" },
+  { id:39, category:"ために vs ように", sentence:"パスワードを忘れない（　）、メモしておいた。", translation:"为了不忘记密码，提前记下来了。", answer:"ように", choices:["ために","ように"], hint:"前接ない形「忘れない」", grammar:"ない形＋ように", explanation:"ない形接「ように」，努力避免忘记密码。" },
+  { id:40, category:"ために vs ように", sentence:"独立する（　）、スキルを磨いている。", translation:"为了独立创业，在磨练技能。", answer:"ために", choices:["ために","ように"], hint:"意志动词「独立する」", grammar:"意志動詞＋ために", explanation:"「独立する」是意志动词，目的明确用「ために」。" },
+
+// ══════════════════════════════
+// あげる／くれる／もらう (30題)
+// ══════════════════════════════
+{ id:41, category:“あげる／くれる／もらう”, sentence:“私は友達にプレゼントを（　）。”, translation:“我送了礼物给朋友。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私→友达，给出方向向外”, grammar:“私→他人：あげる”, explanation:”「あげる」用于说话人给予他人，方向从自己出发向外。” },
+{ id:42, category:“あげる／くれる／もらう”, sentence:“友達が私にプレゼントを（　）。”, translation:“朋友给了我礼物。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“朋友→私，恩惠指向自己”, grammar:“他人→私：くれる”, explanation:”「くれる」用于他人给予说话人，表示对方的恩惠。” },
+{ id:43, category:“あげる／くれる／もらう”, sentence:“私は友達から誕生日プレゼントを（　）。”, translation:“我从朋友那里收到了生日礼物。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が友达から受け取る”, grammar:“私が他人から：もらう”, explanation:”「もらう」表示说话人从他人处得到某物，着眼点在接受方。” },
+{ id:44, category:“あげる／くれる／もらう”, sentence:“田中さんは山田さんに本を（　）。”, translation:“田中给了山田一本书。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“第三方之间的给予”, grammar:“第三者→第三者：あげる”, explanation:“第三方之间的给予用「あげる」，不涉及说话人。” },
+{ id:45, category:“あげる／くれる／もらう”, sentence:“先生が私に参考書を（　）。”, translation:“老师给了我参考书。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“老师→私”, grammar:“他人→私：くれる”, explanation:”「くれる」用于他人给予说话人，无论对方地位高低。” },
+{ id:46, category:“あげる／くれる／もらう”, sentence:“私は先生に参考書を（　）。”, translation:“我从老师那里得到了参考书。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が先生から受け取る”, grammar:“私が他人から：もらう”, explanation:”「もらう」以自己为主语，强调接收的动作。” },
+{ id:47, category:“あげる／くれる／もらう”, sentence:“私は妹に新しい服を（　）。”, translation:“我给了妹妹新衣服。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私→妹妹”, grammar:“私→他人：あげる”, explanation:“说话人给予他人用「あげる」。” },
+{ id:48, category:“あげる／くれる／もらう”, sentence:“妹が私に手紙を（　）。”, translation:“妹妹给了我一封信。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“妹妹→私”, grammar:“他人→私：くれる”, explanation:“他人给予说话人用「くれる」。” },
+{ id:49, category:“あげる／くれる／もらう”, sentence:“私は祖母に手紙を（　）。”, translation:“我从祖母那里收到了信。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が祖母から受け取る”, grammar:“私が他人から：もらう”, explanation:“说话人从他人处接收用「もらう」。” },
+{ id:50, category:“あげる／くれる／もらう”, sentence:“彼は彼女に花束を（　）。”, translation:“他送给了女友一束花。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“第三方之间，方向：他→她”, grammar:“第三者→第三者：あげる”, explanation:“第三方之间的给予用「あげる」。” },
+{ id:51, category:“あげる／くれる／もらう”, sentence:“隣のおばさんが私に野菜を（　）。”, translation:“隔壁阿姨给了我蔬菜。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“邻居阿姨→私”, grammar:“他人→私：くれる”, explanation:“他人给予说话人用「くれる」，带感谢语气。” },
+{ id:52, category:“あげる／くれる／もらう”, sentence:“私は会社から賞与を（　）。”, translation:“我从公司那里领到了奖金。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が会社から受け取る”, grammar:“私が他人から：もらう”, explanation:“说话人从组织/他人处获得用「もらう」。” },
+{ id:53, category:“あげる／くれる／もらう”, sentence:“子供の日に、父が弟に凧を（　）。”, translation:“儿童节，父亲给了弟弟一个风筝。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“父亲→弟弟，第三方之间”, grammar:“第三者→第三者：あげる”, explanation:“第三方之间的给予用「あげる」。” },
+{ id:54, category:“あげる／くれる／もらう”, sentence:“父が私にお小遣いを（　）。”, translation:“父亲给了我零花钱。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“父亲→私”, grammar:“他人→私：くれる”, explanation:“家人给予说话人用「くれる」，带温情感谢。” },
+{ id:55, category:“あげる／くれる／もらう”, sentence:“私は父からお小遣いを（　）。”, translation:“我从父亲那里得到了零花钱。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が父から受け取る”, grammar:“私が他人から：もらう”, explanation:“以说话人为主语接收用「もらう」。” },
+{ id:56, category:“あげる／くれる／もらう”, sentence:“私は犬にエサを（　）。”, translation:“我给了狗狗食物。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私→犬（给予动物也用あげる）”, grammar:“私→動物・植物：あげる”, explanation:“对动植物的给予也用「あげる」。” },
+{ id:57, category:“あげる／くれる／もらう”, sentence:“上司が私に有益なアドバイスを（　）。”, translation:“上司给了我有益的建议。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“上司→私”, grammar:“他人→私：くれる”, explanation:“上司给予说话人用「くれる」，带感谢含义。” },
+{ id:58, category:“あげる／くれる／もらう”, sentence:“私は上司から有益なアドバイスを（　）。”, translation:“我从上司那里得到了有益建议。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が上司から受け取る”, grammar:“私が他人から：もらう”, explanation:“说话人从上司处接收用「もらう」，以自己为主语。” },
+{ id:59, category:“あげる／くれる／もらう”, sentence:“山田さんは鈴木さんに傘を（　）。”, translation:“山田把雨伞给了铃木。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“第三方之间”, grammar:“第三者→第三者：あげる”, explanation:“两个第三方之间的给予用「あげる」。” },
+{ id:60, category:“あげる／くれる／もらう”, sentence:“友人が私に旅行のお土産を（　）。”, translation:“朋友给了我旅游伴手礼。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“朋友→私”, grammar:“他人→私：くれる”, explanation:“他人给予说话人用「くれる」。” },
+{ id:61, category:“あげる／くれる／もらう”, sentence:“私は友人から旅行のお土産を（　）。”, translation:“我从朋友那里收到了旅游伴手礼。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が友达から受け取る”, grammar:“私が他人から：もらう”, explanation:“说话人接收用「もらう」，以自己为主语。” },
+{ id:62, category:“あげる／くれる／もらう”, sentence:“私は植木に水を（　）。”, translation:“我给植物浇了水。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“给植物也用あげる”, grammar:“私→植物：あげる”, explanation:“对植物的给予用「あげる」。” },
+{ id:63, category:“あげる／くれる／もらう”, sentence:“姉が私に手作りクッキーを（　）。”, translation:“姐姐给了我亲手做的饼干。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“姐姐→私”, grammar:“他人→私：くれる”, explanation:“家人给予说话人用「くれる」。” },
+{ id:64, category:“あげる／くれる／もらう”, sentence:“私は姉から手作りクッキーを（　）。”, translation:“我从姐姐那里得到了亲手做的饼干。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が姐姐から受け取る”, grammar:“私が他人から：もらう”, explanation:“以说话人为主语接收用「もらう」。” },
+{ id:65, category:“あげる／くれる／もらう”, sentence:“先輩は後輩に就職のアドバイスを（　）。”, translation:“前辈给了后辈求职建议。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“第三方之间：前辈→后辈”, grammar:“第三者→第三者：あげる”, explanation:“两个第三方之间的给予用「あげる」。” },
+{ id:66, category:“あげる／くれる／もらう”, sentence:“先輩が私に就職のアドバイスを（　）。”, translation:“前辈给了我求职建议。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“前辈→私”, grammar:“他人→私：くれる”, explanation:“他人给予说话人用「くれる」。” },
+{ id:67, category:“あげる／くれる／もらう”, sentence:“私は先輩から就職のアドバイスを（　）。”, translation:“我从前辈那里得到了求职建议。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が先輩から受け取る”, grammar:“私が他人から：もらう”, explanation:“说话人从他人处接收用「もらう」。” },
+{ id:68, category:“あげる／くれる／もらう”, sentence:“私は弟に自転車を（　）。”, translation:“我给了弟弟一辆自行车。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私→弟弟”, grammar:“私→他人：あげる”, explanation:“说话人给予他人用「あげる」。” },
+{ id:69, category:“あげる／くれる／もらう”, sentence:“弟が私に絵を（　）。”, translation:“弟弟给了我一幅画。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“弟弟→私”, grammar:“他人→私：くれる”, explanation:“他人给予说话人用「くれる」，带感谢含义。” },
+{ id:70, category:“あげる／くれる／もらう”, sentence:“私は弟から絵を（　）。”, translation:“我从弟弟那里得到了一幅画。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が弟弟から受け取る”, grammar:“私が他人から：もらう”, explanation:“说话人接收用「もらう」。” },
+
+// ══════════════════════════════
+// てあげる／てくれる／てもらう (40題)
+// ══════════════════════════════
+{ id:71, category:”〜てあげる／くれる／もらう”, sentence:“私は弟に宿題を教えて（　）。”, translation:“我教了弟弟作业。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私→弟弟，施恩向外”, grammar:“私が他人に〜てあげる”, explanation:”「てあげる」表示说话人为他人做某事，方向从自己向外。” },
+{ id:72, category:”〜てあげる／くれる／もらう”, sentence:“母が私に料理を作って（　）。”, translation:“妈妈给我做了饭。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“妈妈→私”, grammar:“他人が私に〜てくれる”, explanation:”「てくれる」表示他人为说话人做某事，带感谢语气。” },
+{ id:73, category:”〜てあげる／くれる／もらう”, sentence:“私は先生に論文を見て（　）。”, translation:“我请老师帮我看了论文。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が先生に依頼して受け取る”, grammar:“私が他人に〜てもらう”, explanation:”「てもらう」表示说话人请求他人做某事，自己是受益者。” },
+{ id:74, category:”〜てあげる／くれる／もらう”, sentence:“友達が駅まで送って（　）。”, translation:“朋友送我到了车站。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“朋友为「私」做了某事”, grammar:“他人が私に〜てくれる”, explanation:”「てくれる」用于他人自发为说话人做某事，表示感谢。” },
+{ id:75, category:”〜てあげる／くれる／もらう”, sentence:“私は彼女のために花を買って（　）。”, translation:“我为她买了花。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が彼女のために行動”, grammar:“私が他人に〜てあげる”, explanation:”「てあげる」表示说话人为他人采取行动，施恩方向从自己向外。” },
+{ id:76, category:”〜てあげる／くれる／もらう”, sentence:“医者に薬を処方して（　）。”, translation:“我请医生给我开了药。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が医者に依頼する”, grammar:“私が他人に〜てもらう”, explanation:”「てもらう」表示说话人拜托他人做某事，自己是受益方。” },
+{ id:77, category:”〜てあげる／くれる／もらう”, sentence:“先生が私の発音を直して（　）。”, translation:“老师帮我纠正了发音。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“老师→私”, grammar:“他人が私に〜てくれる”, explanation:“他人为说话人做某事用「てくれる」。” },
+{ id:78, category:”〜てあげる／くれる／もらう”, sentence:“私は友達の引っ越しを手伝って（　）。”, translation:“我帮助了朋友搬家。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私→朋友”, grammar:“私が他人に〜てあげる”, explanation:”「てあげる」表示说话人为他人提供帮助。” },
+{ id:79, category:”〜てあげる／くれる／もらう”, sentence:“友達に荷物を運んで（　）。”, translation:“我请朋友帮我搬了行李。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が友达に依頼する”, grammar:“私が他人に〜てもらう”, explanation:”「てもらう」表示自己请求他人做某事。” },
+{ id:80, category:”〜てあげる／くれる／もらう”, sentence:“兄が私に車の運転を教えて（　）。”, translation:“哥哥教了我开车。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“哥哥→私”, grammar:“他人が私に〜てくれる”, explanation:“家人为说话人做某事用「てくれる」。” },
+{ id:81, category:”〜てあげる／くれる／もらう”, sentence:“私は子供に本を読んで（　）。”, translation:“我给孩子读了书。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私→孩子”, grammar:“私が他人に〜てあげる”, explanation:”「てあげる」表示说话人为他人做某事。” },
+{ id:82, category:”〜てあげる／くれる／もらう”, sentence:“弟が私の代わりに料理をして（　）。”, translation:“弟弟代替我做了饭。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“弟弟→私”, grammar:“他人が私に〜てくれる”, explanation:“他人为说话人做某事用「てくれる」。” },
+{ id:83, category:”〜てあげる／くれる／もらう”, sentence:“私は部長に企画書を確認して（　）。”, translation:“我请部长确认了企划书。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が部长に依頼する”, grammar:“私が他人に〜てもらう”, explanation:”「てもらう」表示说话人请求上级做某事。” },
+{ id:84, category:”〜てあげる／くれる／もらう”, sentence:“友達が私の悩みを聞いて（　）。”, translation:“朋友听了我倾诉烦恼。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“朋友→私”, grammar:“他人が私に〜てくれる”, explanation:”「てくれる」表示他人自发地为说话人做某事。” },
+{ id:85, category:”〜てあげる／くれる／もらう”, sentence:“私は老人に席を譲って（　）。”, translation:“我给老人让了座位。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私→老人”, grammar:“私が他人に〜てあげる”, explanation:”「てあげる」表示说话人为他人做好事。” },
+{ id:86, category:”〜てあげる／くれる／もらう”, sentence:“同僚に仕事を手伝って（　）。”, translation:“我请同事帮我做了工作。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が同事に依頼する”, grammar:“私が他人に〜てもらう”, explanation:”「てもらう」表示请求他人做某事，自己受益。” },
+{ id:87, category:”〜てあげる／くれる／もらう”, sentence:“母が私の服を洗って（　）。”, translation:“妈妈帮我洗了衣服。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“妈妈→私”, grammar:“他人が私に〜てくれる”, explanation:“家人为说话人做某事用「てくれる」，带温情感谢。” },
+{ id:88, category:”〜てあげる／くれる／もらう”, sentence:“私は迷っている観光客に道を教えて（　）。”, translation:“我给迷路的游客指了路。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私→游客”, grammar:“私が他人に〜てあげる”, explanation:”「てあげる」表示说话人主动为他人提供帮助。” },
+{ id:89, category:”〜てあげる／くれる／もらう”, sentence:“友達に写真を撮って（　）。”, translation:“我请朋友帮我拍了照片。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が友达に依頼する”, grammar:“私が他人に〜てもらう”, explanation:”「てもらう」表示说话人请求他人做某事。” },
+{ id:90, category:”〜てあげる／くれる／もらう”, sentence:“先輩が仕事のやり方を教えて（　）。”, translation:“前辈教了我工作方法。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“前辈→私”, grammar:“他人が私に〜てくれる”, explanation:“前辈为说话人做某事用「てくれる」。” },
+{ id:91, category:”〜てあげる／くれる／もらう”, sentence:“私は姪に絵を描いて（　）。”, translation:“我给外甥女画了画。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私→外甥女”, grammar:“私が他人に〜てあげる”, explanation:”「てあげる」表示说话人为他人做某事。” },
+{ id:92, category:”〜てあげる／くれる／もらう”, sentence:“上司に報告書を直して（　）。”, translation:“我请上司帮我修改了报告。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が上司に依頼する”, grammar:“私が他人に〜てもらう”, explanation:”「てもらう」表示请求上级做某事，自己受益。” },
+{ id:93, category:”〜てあげる／くれる／もらう”, sentence:“父が私の誕生日にケーキを作って（　）。”, translation:“父亲在我生日时做了蛋糕给我。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“父亲→私”, grammar:“他人が私に〜てくれる”, explanation:”「てくれる」表示家人为说话人做某事，带感谢。” },
+{ id:94, category:”〜てあげる／くれる／もらう”, sentence:“私は友達の猫の世話をして（　）。”, translation:“我帮朋友照顾了猫。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私→朋友”, grammar:“私が他人に〜てあげる”, explanation:”「てあげる」表示说话人为他人做某事。” },
+{ id:95, category:”〜てあげる／くれる／もらう”, sentence:“友達に荷物を預かって（　）。”, translation:“我请朋友帮我保管了行李。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が友达に依頼する”, grammar:“私が他人に〜てもらう”, explanation:”「てもらう」表示说话人拜托他人保管物品。” },
+{ id:96, category:”〜てあげる／くれる／もらう”, sentence:“妹が私の部屋を掃除して（　）。”, translation:“妹妹帮我打扫了房间。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“妹妹→私”, grammar:“他人が私に〜てくれる”, explanation:“家人为说话人做某事用「てくれる」。” },
+{ id:97, category:”〜てあげる／くれる／もらう”, sentence:“私は後輩にプレゼンの準備を手伝って（　）。”, translation:“我帮后辈准备了演讲。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私→后辈”, grammar:“私が他人に〜てあげる”, explanation:”「てあげる」表示说话人为他人提供帮助。” },
+{ id:98, category:”〜てあげる／くれる／もらう”, sentence:“医者に健康状態を診て（　）。”, translation:“我请医生检查了我的健康状况。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が医者に依頼する”, grammar:“私が他人に〜てもらう”, explanation:”「てもらう」表示说话人请求专业人士做某事。” },
+{ id:99, category:”〜てあげる／くれる／もらう”, sentence:“同僚が私のミスをカバーして（　）。”, translation:“同事帮我掩盖了失误。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“同事→私”, grammar:“他人が私に〜てくれる”, explanation:“他人为说话人做某事用「てくれる」。” },
+{ id:100, category:”〜てあげる／くれる／もらう”, sentence:“私は子供に自転車の乗り方を教えて（　）。”, translation:“我教了孩子骑自行车。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私→孩子”, grammar:“私が他人に〜てあげる”, explanation:”「てあげる」表示说话人为他人做某事。” },
+{ id:101, category:”〜てあげる／くれる／もらう”, sentence:“友人に翻訳を手伝って（　）。”, translation:“我请朋友帮我翻译了。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が友达に依頼する”, grammar:“私が他人に〜てもらう”, explanation:”「てもらう」表示说话人请求他人提供帮助。” },
+{ id:102, category:”〜てあげる／くれる／もらう”, sentence:“上司が私の仕事を褒めて（　）。”, translation:“上司夸奖了我的工作。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“上司→私”, grammar:“他人が私に〜てくれる”, explanation:“上司为说话人做某事用「てくれる」。” },
+{ id:103, category:”〜てあげる／くれる／もらう”, sentence:“私は友達の悩みを聞いて（　）。”, translation:“我倾听了朋友的烦恼。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私→朋友，为他人倾听”, grammar:“私が他人に〜てあげる”, explanation:”「てあげる」表示说话人为他人倾听烦恼，施恩向外。” },
+{ id:104, category:”〜てあげる／くれる／もらう”, sentence:“専門家に機械を修理して（　）。”, translation:“我请专家修理了机器。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が専門家に依頼する”, grammar:“私が他人に〜てもらう”, explanation:”「てもらう」表示委托专家做某事，自己受益。” },
+{ id:105, category:”〜てあげる／くれる／もらう”, sentence:“彼女が私のために料理を作って（　）。”, translation:“女友为我做了料理。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“女友→私”, grammar:“他人が私に〜てくれる”, explanation:”「てくれる」表示他人为说话人自发做某事。” },
+{ id:106, category:”〜てあげる／くれる／もらう”, sentence:“私は外国人に日本語を教えて（　）。”, translation:“我教了外国人日语。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私→外国人”, grammar:“私が他人に〜てあげる”, explanation:”「てあげる」表示说话人为他人做某事。” },
+{ id:107, category:”〜てあげる／くれる／もらう”, sentence:“弟に荷物を持って（　）。”, translation:“我请弟弟帮我提了行李。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が弟弟に依頼する”, grammar:“私が他人に〜てもらう”, explanation:”「てもらう」表示说话人请求家人帮忙。” },
+{ id:108, category:”〜てあげる／くれる／もらう”, sentence:“先生が私の作文を直して（　）。”, translation:“老师帮我修改了作文。”, answer:“くれた”, choices:[“あげた”,“くれた”,“もらった”], hint:“老师→私”, grammar:“他人が私に〜てくれる”, explanation:“老师为说话人做某事用「てくれる」。” },
+{ id:109, category:”〜てあげる／くれる／もらう”, sentence:“私は祖母の買い物を手伝って（　）。”, translation:“我帮祖母买了东西。”, answer:“あげた”, choices:[“あげた”,“くれた”,“もらった”], hint:“私→祖母”, grammar:“私が他人に〜てあげる”, explanation:”「てあげる」表示说话人为长辈做某事。” },
+{ id:110, category:”〜てあげる／くれる／もらう”, sentence:“同僚に書類を確認して（　）。”, translation:“我请同事确认了文件。”, answer:“もらった”, choices:[“あげた”,“くれた”,“もらった”], hint:“私が同事に依頼する”, grammar:“私が他人に〜てもらう”, explanation:”「てもらう」表示请求他人帮忙确认。” },
+
+// ══════════════════════════════
+// 敬語の授受動詞 (30題)
+// ══════════════════════════════
+{ id:111, category:“敬語の授受動詞”, sentence:“先生に本を貸して（　）、ありがとうございました。”, translation:“谢谢老师把书借给了我。”, answer:“いただき”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が目上の人からもらう→いただく”, grammar:“目上の人から〜ていただく”, explanation:”「いただく」是「もらう」的敬语，用于说话人从长辈/上级处得到恩惠。” },
+{ id:112, category:“敬語の授受動詞”, sentence:“先生が私に本を貸して（　）、ありがとうございました。”, translation:“老师把书借给了我，非常感谢。”, answer:“くださり”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“目上の人が私にしてくれる→くださる”, grammar:“目上の人が〜てくださる”, explanation:”「くださる」是「くれる」的敬语，用于长辈/上级为说话人做某事。” },
+{ id:113, category:“敬語の授受動詞”, sentence:“お客様にお茶をお持ちして（　）。”, translation:“我为客人端了茶。”, answer:“さしあげ”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が目上の人に→さしあげる”, grammar:“私が目上の人に〜てさしあげる”, explanation:”「さしあげる」是「あげる」的敬语，用于说话人为尊贵的对方做某事。” },
+{ id:114, category:“敬語の授受動詞”, sentence:“部長にレポートを確認して（　）ました。”, translation:“我请部长确认了报告。”, answer:“いただき”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が目上の人に依頼する”, grammar:“目上の人に〜ていただく”, explanation:“请求上级做某事用「ていただく」，是「てもらう」的敬语。” },
+{ id:115, category:“敬語の授受動詞”, sentence:“社長が新入社員に会社を案内して（　）。”, translation:“社长为新员工介绍了公司。”, answer:“くださり”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“目上の人が他人のためにする”, grammar:“目上の人が〜てくださる”, explanation:”「くださる」用于地位高者为他人做某事。” },
+{ id:116, category:“敬語の授受動詞”, sentence:“先生のお荷物をお持ちして（　）。”, translation:“我帮老师提了行李。”, answer:“さしあげ”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が先生のために行動する”, grammar:“私が目上の人に〜てさしあげる”, explanation:”「さしあげる」用于说话人为长辈/上级做某事。” },
+{ id:117, category:“敬語の授受動詞”, sentence:“先生にアドバイスをして（　）ました。”, translation:“我请老师给了我建议。”, answer:“いただき”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が目上の人からもらう”, grammar:“目上の人から〜ていただく”, explanation:”「いただく」用于从长辈/上级处获得建议或帮助。” },
+{ id:118, category:“敬語の授受動詞”, sentence:“会長が私たちに挨拶をして（　）。”, translation:“会长向我们打了招呼。”, answer:“くださり”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“目上の人が我々にする”, grammar:“目上の人が〜てくださる”, explanation:”「くださる」用于地位高者为下属做某事。” },
+{ id:119, category:“敬語の授受動詞”, sentence:“お客様のコートをお預かりして（　）。”, translation:“我帮客人保管了外套。”, answer:“さしあげ”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が客人のために行動する”, grammar:“私が目上の人に〜てさしあげる”, explanation:”「さしあげる」用于说话人为尊贵的客人做某事。” },
+{ id:120, category:“敬語の授受動詞”, sentence:“先生にご指導（　）、深く感謝しています。”, translation:“感谢老师的指导，我深感谢意。”, answer:“いただき”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が先生から受け取る（名词形）”, grammar:“名詞＋いただく”, explanation:”「いただく」也可接在名词后面，表示从上级处获得。” },
+{ id:121, category:“敬語の授受動詞”, sentence:“先生がご指導（　）、深く感謝しています。”, translation:“感谢老师的指导，我深感谢意。”, answer:“くださり”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“先生が私たちにする”, grammar:“目上の人が〜てくださる”, explanation:”「くださる」以长辈为主语，强调对方的恩惠。” },
+{ id:122, category:“敬語の授受動詞”, sentence:“部長に資料をご説明して（　）。”, translation:“我为部长说明了资料。”, answer:“さしあげ”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が目上の人のために説明する”, grammar:“私が目上の人に〜てさしあげる”, explanation:”「さしあげる」用于说话人为上级做某事，带谦逊语气。” },
+{ id:123, category:“敬語の授受動詞”, sentence:“先生に推薦状を書いて（　）ました。”, translation:“我请老师写了推荐信。”, answer:“いただき”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が先生に依頼する”, grammar:“目上の人に〜ていただく”, explanation:“请求长辈/上级做某事用「ていただく」。” },
+{ id:124, category:“敬語の授受動詞”, sentence:“教授が私の研究を手伝って（　）。”, translation:“教授帮助了我的研究。”, answer:“くださり”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“教授が私にする”, grammar:“目上の人が〜てくださる”, explanation:”「くださる」以上级为主语，强调对方的帮助。” },
+{ id:125, category:“敬語の授受動詞”, sentence:“社長のお荷物をお運びして（　）。”, translation:“我帮社长运了行李。”, answer:“さしあげ”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が社长のために行動する”, grammar:“私が目上の人に〜てさしあげる”, explanation:”「さしあげる」用于说话人为尊贵的人做某事。” },
+{ id:126, category:“敬語の授受動詞”, sentence:“専務にご確認（　）ました。”, translation:“我请专务确认了。”, answer:“いただき”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が目上の人にお願いする”, grammar:“目上の人に〜ていただく”, explanation:”「いただく」用于请求上级/长辈确认或帮忙。” },
+{ id:127, category:“敬語の授受動詞”, sentence:“会長がスピーチをして（　）。”, translation:“会长为我们做了演讲。”, answer:“くださり”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“会长（目上の人）が我々にする”, grammar:“目上の人が〜てくださる”, explanation:”「くださる」强调地位高者为下属做某事的恩惠。” },
+{ id:128, category:“敬語の授受動詞”, sentence:“お客様にご案内して（　）。”, translation:“我为客人做了引导。”, answer:“さしあげ”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が客人のために案内する”, grammar:“私が目上の人に〜てさしあげる”, explanation:”「さしあげる」用于为尊贵的客人提供服务。” },
+{ id:129, category:“敬語の授受動詞”, sentence:“先生にご意見を（　）ました。”, translation:“我请老师给了我意见。”, answer:“いただき”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が先生から意見をもらう”, grammar:“目上の人から〜ていただく”, explanation:”「いただく」用于从长辈处获得意见或建议。” },
+{ id:130, category:“敬語の授受動詞”, sentence:“所長がプロジェクトを承認して（　）。”, translation:“所长批准了项目。”, answer:“くださり”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“所长（目上の人）が我々のためにする”, grammar:“目上の人が〜てくださる”, explanation:”「くださる」用于上级为下属做某事。” },
+{ id:131, category:“敬語の授受動詞”, sentence:“来賓にお席をご案内して（　）。”, translation:“我为来宾引导了座位。”, answer:“さしあげ”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が来賓のために行動する”, grammar:“私が目上の人に〜てさしあげる”, explanation:”「さしあげる」用于为尊贵的来宾提供服务。” },
+{ id:132, category:“敬語の授受動詞”, sentence:“先生にテストを採点して（　）ました。”, translation:“我请老师批改了考试。”, answer:“いただき”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が先生に依頼する”, grammar:“目上の人に〜ていただく”, explanation:”「いただく」是「もらう」的敬语，用于请求长辈做某事。” },
+{ id:133, category:“敬語の授受動詞”, sentence:“校長が卒業生に言葉をかけて（　）。”, translation:“校长向毕业生说了鼓励的话。”, answer:“くださり”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“校长（目上の人）が学生にする”, grammar:“目上の人が〜てくださる”, explanation:”「くださる」以地位高者为主语，表示对方的关怀。” },
+{ id:134, category:“敬語の授受動詞”, sentence:“大臣のお鞄をお持ちして（　）。”, translation:“我帮大臣提了公文包。”, answer:“さしあげ”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が大臣のために行動する”, grammar:“私が目上の人に〜てさしあげる”, explanation:”「さしあげる」用于说话人为非常尊贵的人做某事。” },
+{ id:135, category:“敬語の授受動詞”, sentence:“部長に仕事を教えて（　）ました。”, translation:“我请部长教了我工作方法。”, answer:“いただき”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が部长から教わる”, grammar:“目上の人から〜ていただく”, explanation:”「いただく」用于从上级处学习/获得指导。” },
+{ id:136, category:“敬語の授受動詞”, sentence:“専務がプレゼンを聞いて（　）。”, translation:“专务听了演讲。”, answer:“くださり”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“専務（目上の人）が我々のためにする”, grammar:“目上の人が〜てくださる”, explanation:”「くださる」表示上级为下属做某事的恩惠。” },
+{ id:137, category:“敬語の授受動詞”, sentence:“先生にお礼の手紙を書いて（　）。”, translation:“我为老师写了感谢信（呈给老师）。”, answer:“さしあげ”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が先生のために書く”, grammar:“私が目上の人に〜てさしあげる”, explanation:”「さしあげる」表示说话人为长辈做某事，带谦逊语气。” },
+{ id:138, category:“敬語の授受動詞”, sentence:“社長にご署名（　）ました。”, translation:“我请社长签了名。”, answer:“いただき”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が社长に依頼する”, grammar:“目上の人に〜ていただく”, explanation:”「いただく」用于请求最高级别的人做某事。” },
+{ id:139, category:“敬語の授受動詞”, sentence:“院長が患者に説明して（　）。”, translation:“院长为患者做了说明。”, answer:“くださり”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“院长（目上の人）が患者にする”, grammar:“目上の人が〜てくださる”, explanation:”「くださる」以地位高者为主语，表示其关怀与恩惠。” },
+{ id:140, category:“敬語の授受動詞”, sentence:“お客様のご質問にお答えして（　）。”, translation:“我为客人解答了问题。”, answer:“さしあげ”, choices:[“いただき”,“くださり”,“さしあげ”], hint:“私が客人のために回答する”, grammar:“私が目上の人に〜てさしあげる”, explanation:”「さしあげる」用于为尊贵的客人提供服务或帮助。” },
+
+// ══════════════════════════════
+// ことになっている／ことにしている (20題)
+// ══════════════════════════════
+{ id:141, category:”〜ことになっている”, sentence:“ここではタイムカードを押す（　）。”, translation:“这里规定要打卡。”, answer:“ことになっている”, choices:[“ことになっている”,“ことにしている”,“ようになっている”], hint:“外部规定，非个人决定”, grammar:“規則・制度：〜ことになっている”, explanation:”「ことになっている」表示某种规定或制度已存在，不是说话人的个人决定。” },
+{ id:142, category:”〜ことになっている”, sentence:“毎朝6時に起きる（　）。（自分で決めた習慣）”, translation:”（自己决定的习惯）我规定自己每天早上6点起床。”, answer:“ことにしている”, choices:[“ことになっている”,“ことにしている”,“ようになっている”], hint:“自己决定的习惯”, grammar:“個人の決意：〜ことにしている”, explanation:”「ことにしている」表示说话人自己决定并坚持的习惯。” },
+{ id:143, category:”〜ことになっている”, sentence:“この建物では禁煙（　）います。”, translation:“本楼规定禁烟。”, answer:“ことになって”, choices:[“ことになって”,“ことにして”,“ようになって”], hint:“建筑物的规定”, grammar:“規則：〜ことになっている”, explanation:“建筑物的禁烟规定属于外部制度，用「ことになっている」。” },
+{ id:144, category:”〜ことになっている”, sentence:“来月、東京に転勤する（　）なった。”, translation:“下个月，（事情定下来）要调去东京了。”, answer:“ことに”, choices:[“ことに”,“ように”,“ために”], hint:“外部决定的变化，用ことになる”, grammar:“外部の決定：〜ことになる”, explanation:”「ことになる」表示外部决定或自然形成的结果，不是自己的意志。” },
+{ id:145, category:”〜ことになっている”, sentence:“毎日野菜を食べる（　）。（自分のルール）”, translation:”（自己的规则）我规定自己每天吃蔬菜。”, answer:“ことにしている”, choices:[“ことになっている”,“ことにしている”,“ようになっている”], hint:“自己定的规则”, grammar:“個人の決意：〜ことにしている”, explanation:”「ことにしている」表示说话人自己决定并坚持的个人规则。” },
+{ id:146, category:”〜ことになっている”, sentence:“会社の規則では、残業する場合は申請する（　）。”, translation:“公司规定，加班时需要申请。”, answer:“ことになっている”, choices:[“ことになっている”,“ことにしている”,“ようになっている”], hint:“公司的规定”, grammar:“規則・制度：〜ことになっている”, explanation:“公司规定属于外部制度，用「ことになっている」。” },
+{ id:147, category:”〜ことになっている”, sentence:“来年の春に結婚する（　）なった。”, translation:”（事情定下来）明年春天要结婚了。”, answer:“ことに”, choices:[“ことに”,“ように”,“ために”], hint:“事情自然定下来，用ことになる”, grammar:“外部の決定：〜ことになる”, explanation:”「ことになる」表示事情经过某种过程自然定下来，带有外部决定感。” },
+{ id:148, category:”〜ことになっている”, sentence:“お酒は飲まない（　）。（自分の意志）”, translation:”（自己的意志）我决定不喝酒。”, answer:“ことにしている”, choices:[“ことになっている”,“ことにしている”,“ようになっている”], hint:“自己的意志决定”, grammar:“個人の決意：〜ことにしている”, explanation:”「ことにしている」表示说话人自己下定决心并坚持的事项。” },
+{ id:149, category:”〜ことになっている”, sentence:“規則では、ここでは写真を撮らない（　）。”, translation:“规则规定，这里不能拍照。”, answer:“ことになっている”, choices:[“ことになっている”,“ことにしている”,“ようになっている”], hint:“外部规定禁止某事”, grammar:“規則：ない形＋ことになっている”, explanation:“外部规定某事不可做，用「ない形＋ことになっている」。” },
+{ id:150, category:”〜ことになっている”, sentence:“週に3回ジムに行く（　）。（自分のルール）”, translation:”（自己的规则）我规定自己每周去三次健身房。”, answer:“ことにしている”, choices:[“ことになっている”,“ことにしている”,“ようになっている”], hint:“自己定的习惯”, grammar:“個人の決意：〜ことにしている”, explanation:”「ことにしている」表示自己决定并持续执行的个人规则。” },
+{ id:151, category:”〜ことになっている”, sentence:“この学校では制服を着る（　）。”, translation:“这所学校规定要穿制服。”, answer:“ことになっている”, choices:[“ことになっている”,“ことにしている”,“ようになっている”], hint:“学校的规定”, grammar:“規則・制度：〜ことになっている”, explanation:“学校的制服规定属于外部制度，用「ことになっている」。” },
+{ id:152, category:”〜ことになっている”, sentence:“新プロジェクトのリーダーになる（　）なった。”, translation:”（事情定下来）将成为新项目的负责人了。”, answer:“ことに”, choices:[“ことに”,“ように”,“ために”], hint:“外部决定的结果”, grammar:“外部の決定：〜ことになる”, explanation:”「ことになる」表示事情经外部决定后形成的结果。” },
+{ id:153, category:”〜ことになっている”, sentence:“夜は甘いものを食べない（　）。（健康のため自分で決めた）”, translation:”（为了健康自己决定的）晚上不吃甜食。”, answer:“ことにしている”, choices:[“ことになっている”,“ことにしている”,“ようになっている”], hint:“为了健康自己决定”, grammar:“個人の決意：〜ことにしている”, explanation:”「ことにしている」是个人决意的持续规则，不是外部规定。” },
+{ id:154, category:”〜ことになっている”, sentence:“条約により、この地域では開発を行わない（　）。”, translation:“根据条约，该地区规定不进行开发。”, answer:“ことになっている”, choices:[“ことになっている”,“ことにしている”,“ようになっている”], hint:“条约是外部规定”, grammar:“規則・制度：〜ことになっている”, explanation:“条约属于外部规定，用「ことになっている」。” },
+{ id:155, category:”〜ことになっている”, sentence:“毎月1万円を貯金する（　）。（自分のルール）”, translation:”（自己的规则）我规定自己每月存1万円。”, answer:“ことにしている”, choices:[“ことになっている”,“ことにしている”,“ようになっている”], hint:“自己的存钱规则”, grammar:“個人の決意：〜ことにしている”, explanation:”「ことにしている」表示自己决定并坚持的储蓄计划。” },
+{ id:156, category:”〜ことになっている”, sentence:“来月から新しい制度が導入される（　）なった。”, translation:“下个月起将引入新制度。”, answer:“ことに”, choices:[“ことに”,“ように”,“ために”], hint:“外部决定引入新制度”, grammar:“外部の決定：〜ことになる”, explanation:”「ことになる」表示外部决定或制度变化的结果。” },
+{ id:157, category:”〜ことになっている”, sentence:“法律で、18歳未満は飲酒できない（　）。”, translation:“法律规定，18岁以下不能饮酒。”, answer:“ことになっている”, choices:[“ことになっている”,“ことにしている”,“ようになっている”], hint:“法律是外部规定”, grammar:“法律・規則：〜ことになっている”, explanation:“法律规定属于外部制度，用「ことになっている」。” },
+{ id:158, category:”〜ことになっている”, sentence:“寝る前にストレッチをする（　）。（自分のルール）”, translation:”（自己的规则）我规定自己睡前做伸展运动。”, answer:“ことにしている”, choices:[“ことになっている”,“ことにしている”,“ようになっている”], hint:“自己的睡前习惯”, grammar:“個人の決意：〜ことにしている”, explanation:”「ことにしている」表示说话人自己决定的健康习惯。” },
+{ id:159, category:”〜ことになっている”, sentence:“この病院では面会時間が決まっている（　）。”, translation:“这家医院规定了探视时间。”, answer:“ことになっている”, choices:[“ことになっている”,“ことにしている”,“ようになっている”], hint:“医院的规定”, grammar:“規則・制度：〜ことになっている”, explanation:“医院规定属于外部制度，用「ことになっている」。” },
+{ id:160, category:”〜ことになっている”, sentence:“海外赴任が決まる（　）なった。”, translation:”（事情定下来）决定要赴任海外了。”, answer:“ことに”, choices:[“ことに”,“ように”,“ために”], hint:“外部决定的赴任”, grammar:“外部の決定：〜ことになる”, explanation:”「ことになる」表示外部决定或形势发展造成的结果，带有非自主感。” },
+
+// ══════════════════════════════
+// ようになる／ようにする (20題)
+// ══════════════════════════════
+{ id:161, category:“ようになる vs ようにする”, sentence:“練習したら、ギターが弾ける（　）。”, translation:“练习之后，（渐渐）能弹吉他了。”, answer:“ようになった”, choices:[“ようになった”,“ようにした”,“ことになった”], hint:“能力自然提升，变化”, grammar:“可能動詞＋ようになる”, explanation:”「ようになる」表示能力或状态的自然变化，不是人为决定。” },
+{ id:162, category:“ようになる vs ようにする”, sentence:“毎日早起きする（　）。（意識的努力）”, translation:”（有意识地努力）注意每天早起。”, answer:“ようにしている”, choices:[“ようになっている”,“ようにしている”,“ことにしている”], hint:“人为努力维持的习惯”, grammar:”〜ようにしている”, explanation:”「ようにしている」表示说话人有意识地保持某种行为习惯。” },
+{ id:163, category:“ようになる vs ようにする”, sentence:“日本に来てから、納豆が食べられる（　）。”, translation:“来日本之后，（渐渐）能吃纳豆了。”, answer:“ようになった”, choices:[“ようになった”,“ようにした”,“ことになった”], hint:“口味习惯自然变化”, grammar:“可能動詞＋ようになる”, explanation:”「ようになる」表示饮食习惯的自然变化，不是主动决定。” },
+{ id:164, category:“ようになる vs ようにする”, sentence:“残業しない（　）、定時に帰ることにした。”, translation:“为了不加班，决定准时回家。”, answer:“ように”, choices:[“ように”,“ために”,“ことに”], hint:“努力避免某事发生”, grammar:“ない形＋ようにする”, explanation:“ない形接「ようにする」，表示有意识地努力避免某事。” },
+{ id:165, category:“ようになる vs ようにする”, sentence:“子供が一人で着替えられる（　）。”, translation:“孩子（渐渐）能自己换衣服了。”, answer:“ようになった”, choices:[“ようになった”,“ようにした”,“ことになった”], hint:“孩子的能力自然成长”, grammar:“可能動詞＋ようになる”, explanation:”「ようになる」表示能力随成长自然发展，是自然变化。” },
+{ id:166, category:“ようになる vs ようにする”, sentence:“水をたくさん飲む（　）。（健康のため）”, translation:”（为了健康）注意多喝水。”, answer:“ようにしている”, choices:[“ようになっている”,“ようにしている”,“ことにしている”], hint:“为了健康有意识地做”, grammar:”〜ようにしている”, explanation:”「ようにしている」表示有意识地维持某种健康习惯。” },
+{ id:167, category:“ようになる vs ようにする”, sentence:“留学して、英語が話せる（　）。”, translation:“留学之后，（渐渐）能说英语了。”, answer:“ようになった”, choices:[“ようになった”,“ようにした”,“ことになった”], hint:“留学带来的能力变化”, grammar:“可能動詞＋ようになる”, explanation:”「ようになる」表示通过经历自然获得能力的变化。” },
+{ id:168, category:“ようになる vs ようにする”, sentence:“スマホを見る時間を減らす（　）。”, translation:“注意减少看手机的时间。”, answer:“ようにした”, choices:[“ようになった”,“ようにした”,“ことにした”], hint:“自己决定并开始执行”, grammar:”〜ようにする”, explanation:”「ようにした」表示说话人决定有意识地改变某种行为。” },
+{ id:169, category:“ようになる vs ようにする”, sentence:“薬を飲んだら、よく眠れる（　）。”, translation:“吃药之后，（渐渐）能好好睡着了。”, answer:“ようになった”, choices:[“ようになった”,“ようにした”,“ことになった”], hint:“状态的自然改善”, grammar:“可能動詞＋ようになる”, explanation:”「ようになる」表示身体状态的自然变化和改善。” },
+{ id:170, category:“ようになる vs ようにする”, sentence:“健康のために野菜を食べる（　）。”, translation:“为了健康，注意吃蔬菜。”, answer:“ようにしている”, choices:[“ようになっている”,“ようにしている”,“ことにしている”], hint:“有意识地保持的习惯”, grammar:”〜ようにしている”, explanation:”「ようにしている」表示说话人有意识地保持某种健康习惯。” },
+{ id:171, category:“ようになる vs ようにする”, sentence:“長年の練習で、難しい曲が弾ける（　）。”, translation:“经过多年练习，（渐渐）能弹难曲了。”, answer:“ようになった”, choices:[“ようになった”,“ようにした”,“ことになった”], hint:“长期练习带来的能力提升”, grammar:“可能動詞＋ようになる”, explanation:”「ようになる」表示经过长期努力后能力自然提升的变化。” },
+{ id:172, category:“ようになる vs ようにする”, sentence:“電車の中でスマホを使わない（　）。”, translation:“注意在电车里不使用手机。”, answer:“ようにしている”, choices:[“ようになっている”,“ようにしている”,“ことにしている”], hint:“有意识维持的规则”, grammar:“ない形＋ようにしている”, explanation:”「ようにしている」表示有意识地保持不做某事的习惯。” },
+{ id:173, category:“ようになる vs ようにする”, sentence:“子供が漢字を読める（　）。”, translation:“孩子（渐渐）能读汉字了。”, answer:“ようになった”, choices:[“ようになった”,“ようにした”,“ことになった”], hint:“孩子学习后自然获得的能力”, grammar:“可能動詞＋ようになる”, explanation:”「ようになる」表示孩子经过学习后自然获得阅读汉字的能力。” },
+{ id:174, category:“ようになる vs ようにする”, sentence:“毎日日記を書く（　）。（習慣として）”, translation:”（作为习惯）注意每天写日记。”, answer:“ようにしている”, choices:[“ようになっている”,“ようにしている”,“ことにしている”], hint:“有意识维持的习惯”, grammar:”〜ようにしている”, explanation:”「ようにしている」表示自己主动维持的日常习惯。” },
+{ id:175, category:“ようになる vs ようにする”, sentence:“治療を続けたら、一人で歩ける（　）。”, translation:“持续治疗后，（渐渐）能自己走路了。”, answer:“ようになった”, choices:[“ようになった”,“ようにした”,“ことになった”], hint:“治疗带来的恢复变化”, grammar:“可能動詞＋ようになる”, explanation:”「ようになる」表示通过治疗身体机能自然恢复的变化。” },
+{ id:176, category:“ようになる vs ようにする”, sentence:“人の悪口を言わない（　）。”, translation:“注意不说别人坏话。”, answer:“ようにしている”, choices:[“ようになっている”,“ようにしている”,“ことにしている”], hint:“有意识地避免做某事”, grammar:“ない形＋ようにしている”, explanation:”「ようにしている」表示有意识地不做某事，持续努力中。” },
+{ id:177, category:“ようになる vs ようにする”, sentence:“勉強を続けたら、数学が解ける（　）。”, translation:“持续学习后，（渐渐）能解数学题了。”, answer:“ようになった”, choices:[“ようになった”,“ようにした”,“ことになった”], hint:“学习带来的能力自然提升”, grammar:“可能動詞＋ようになる”, explanation:”「ようになる」表示通过持续学习后能力自然发展的变化。” },
+{ id:178, category:“ようになる vs ようにする”, sentence:“寝る前にスマホを見ない（　）。”, translation:“注意睡前不看手机。”, answer:“ようにしている”, choices:[“ようになっている”,“ようにしている”,“ことにしている”], hint:“有意识地维持的睡眠习惯”, grammar:“ない形＋ようにしている”, explanation:”「ようにしている」表示有意识地保持良好的睡前习惯。” },
+{ id:179, category:“ようになる vs ようにする”, sentence:“料理を毎日作る（　）。（主夫になってから）”, translation:”（成为家庭主夫之后，渐渐）每天做饭了。”, answer:“ようになった”, choices:[“ようになった”,“ようにした”,“ことになった”], hint:“生活方式的自然变化”, grammar:”〜ようになる”, explanation:”「ようになる」表示生活环境改变后行为习惯的自然变化。” },
+{ id:180, category:“ようになる vs ようにする”, sentence:“感謝の言葉をこまめに伝える（　）。”, translation:“注意经常表达感谢的话。”, answer:“ようにしている”, choices:[“ようになっている”,“ようにしている”,“ことにしている”], hint:“有意识地保持的沟通习惯”, grammar:”〜ようにしている”, explanation:”「ようにしている」表示有意识地保持积极的沟通习惯。” },
+
+// ══════════════════════════════
+// 複合文法（N2総合）(20題)
+// ══════════════════════════════
+{ id:181, category:“N2複合文法”, sentence:“彼は約束を守らない（　）か、いつも遅刻する。”, translation:“他不仅不守约，还总是迟到。”, answer:“どころ”, choices:[“どころ”,“ばかり”,“だけ”], hint:”「どころか」表示不仅如此，还…”, grammar:”〜どころか”, explanation:”「どころか」表示不仅前项，后项更甚，带有意外或批评语气。” },
+{ id:182, category:“N2複合文法”, sentence:“先生に叱られた（　）、反省した。”, translation:“被老师批评之后，反省了。”, answer:“うえで”, choices:[“うえで”,“だけで”,“ことで”], hint:”「うえで」表示在某基础上”, grammar:”〜たうえで”, explanation:”「たうえで」表示在做完某事之后，在该基础上进行下一步。” },
+{ id:183, category:“N2複合文法”, sentence:“この仕事は経験がある（　）できる。”, translation:“这份工作只有有经验的人才能做。”, answer:“からこそ”, choices:[“からこそ”,“からには”,“ものだから”], hint:”「からこそ」强调正因为…才…”, grammar:”〜からこそ”, explanation:”「からこそ」强调正是因为某原因，才有某结果，带有强调语气。” },
+{ id:184, category:“N2複合文法”, sentence:“こんなに疲れた（　）、早く寝たい。”, translation:“这么累了，真想早点睡。”, answer:“んだから”, choices:[“んだから”,“ものだから”,“からこそ”], hint:”「んだから」表示理所当然”, grammar:”〜んだから”, explanation:”「んだから」表示基于某种情况，理所当然地有某种愿望或判断。” },
+{ id:185, category:“N2複合文法”, sentence:“試合に負けた（　）、もっと練習するべきだった。”, translation:“既然（已经）输了比赛，当初就应该更多练习。”, answer:“からには”, choices:[“からには”,“からこそ”,“ことだから”], hint:”「からには」表示既然…就…”, grammar:”〜からには”, explanation:”「からには」表示既然如此，就应该做相应的事，带有义务或决心。” },
+{ id:186, category:“N2複合文法”, sentence:“体の（　）、無理をしないでください。”, translation:“为了身体着想，请不要勉强。”, answer:“ために”, choices:[“ために”,“ように”,“ことに”], hint:“为了身体（目的）”, grammar:“名詞＋のために”, explanation:”「名詞＋のために」表示以某事物为目的，与动词的「ために」用法一致。” },
+{ id:187, category:“N2複合文法”, sentence:“彼女が来る（　）、部屋を片付けた。”, translation:“为了女友来访，打扫了房间。”, answer:“ために”, choices:[“ために”,“ように”,“ことで”], hint:“明确目的：因为她要来”, grammar:”〜ために”, explanation:”「ために」表示为了某目的而采取行动，前后有明确的目的与手段关系。” },
+{ id:188, category:“N2複合文法”, sentence:“彼女の言葉に（　）、やる気が出た。”, translation:“受到她的话的激励，有了干劲。”, answer:“よって”, choices:[“よって”,“とって”,“にとって”], hint:”「によって」表示因…而…”, grammar:”〜によって”, explanation:”「によって」表示原因或手段，此处表示因某事而产生某结果。” },
+{ id:189, category:“N2複合文法”, sentence:“親にとって子供の笑顔（　）一番の喜びだ。”, translation:“对父母来说，孩子的笑容是最大的喜悦。”, answer:“が”, choices:[“が”,“は”,“で”], hint:”「〜にとって」后接主语助词が”, grammar:”〜にとって”, explanation:”「にとって」表示从某人的立场来看，后面常接「が」标示主语。” },
+{ id:190, category:“N2複合文法”, sentence:“練習すれば（　）上手になる。”, translation:“越练习就越熟练。”, answer:“するほど”, choices:[“するほど”,“したら”,“してから”], hint:”「〜ば〜ほど」越…越…”, grammar:”〜ば〜ほど”, explanation:”「〜ば〜ほど」表示随着某事程度加深，结果也相应加深。” },
+{ id:191, category:“N2複合文法”, sentence:“彼は何を聞かれても答えられない（　）だ。”, translation:“他不管被问什么都回答不了，就是那个样子。”, answer:“もの”, choices:[“もの”,“こと”,“はず”], hint:”「ものだ」表示理所当然”, grammar:”〜ものだ”, explanation:”「ものだ」表示理所当然的状态或常识性判断。” },
+{ id:192, category:“N2複合文法”, sentence:“申し訳ありませんが、ご確認（　）でしょうか。”, translation:“非常抱歉，能否请您确认一下？”, answer:“いただけません”, choices:[“いただけません”,“くださいません”,“さしあげません”], hint:“委婉请求上级→いただく”, grammar:”〜ていただけませんか”, explanation:”「〜ていただけませんか」是非常礼貌的委婉请求表达，用于请求地位高的人。” },
+{ id:193, category:“N2複合文法”, sentence:“部長がプレゼンを聞いて（　）。”, translation:“部长听了演讲（对我们来说是恩惠）。”, answer:“くださった”, choices:[“くださった”,“いただいた”,“さしあげた”], hint:“部长（目上の人）为我们做了某事”, grammar:“目上の人が〜てくださる”, explanation:”「くださる」以上级为主语，表示对方做某事对说话人是一种恩惠。” },
+{ id:194, category:“N2複合文法”, sentence:“この資料を読んだ（　）、ご連絡ください。”, translation:“读完这份资料之后，请与我联系。”, answer:“うえで”, choices:[“うえで”,“あとで”,“ことで”], hint:”「うえで」在完成某事的基础上”, grammar:”〜たうえで”, explanation:”「たうえで」表示在完成某一步骤之后，在此基础上进行下一步。” },
+{ id:195, category:“N2複合文法”, sentence:“失敗した（　）、諦めずに続けた。”, translation:“尽管失败了，也没有放弃，坚持了下来。”, answer:“ものの”, choices:[“ものの”,“ことに”,“だけに”], hint:”「ものの」表示虽然…但…”, grammar:”〜ものの”, explanation:”「ものの」表示虽然前项成立，但后项与预期相反，类似「けれど」。” },
+{ id:196, category:“N2複合文法”, sentence:“子供（　）、大人でも楽しめる映画だ。”, translation:“不只是孩子，大人也能享受的电影。”, answer:“はもちろん”, choices:[“はもちろん”,“どころか”,“だけでなく”], hint:”「はもちろん」当然也…”, grammar:”〜はもちろん”, explanation:”「はもちろん」表示不用说前项，后项也同样成立，表示范围的扩展。” },
+{ id:197, category:“N2複合文法”, sentence:“彼の努力（　）、成功は当然だ。”, translation:“凭借他的努力，成功是理所当然的。”, answer:“からすれば”, choices:[“からすれば”,“にとって”,“によって”], hint:”「からすれば」从某角度来看”, grammar:”〜からすれば”, explanation:”「からすれば」表示从某人的立场或某种观点来判断，类似「から見ると」。” },
+{ id:198, category:“N2複合文法”, sentence:“試験に合格した（　）、もっと早く知らせてほしかった。”, translation:“虽然通过了考试，但希望能更早通知我。”, answer:“ものの”, choices:[“ものの”,“からには”,“だけに”], hint:”「ものの」虽然…但…”, grammar:”〜ものの”, explanation:”「ものの」表示虽然前项成立，但后项表达与之相反的心情或情况。” },
+{ id:199, category:“N2複合文法”, sentence:“どんなに疲れていても運動する（　）にしている。”, translation:“不管多累都注意要运动。”, answer:“よう”, choices:[“よう”,“こと”,“はず”], hint:”「ようにしている」保持某种习惯”, grammar:”〜ようにしている”, explanation:”「ようにしている」表示不管情况如何，都有意识地坚持某种行为。” },
+{ id:200, category:“N2複合文法”, sentence:“彼女（　）、きっとうまく解決できるはずだ。”, translation:“正因为是她，一定能顺利解决的。”, answer:“だからこそ”, choices:[“だからこそ”,“だけあって”,“だからには”], hint:”「だからこそ」正因为是…”, grammar:”〜だからこそ”, explanation:”「だからこそ」表示正因为是某人/某事，才有后项结果，带有强调和信任语气。” },
+];
+
+// ── 分类配置 ──
+const CATEGORIES = [
+{ name: “ために vs ように”,         badge: “”       },
+{ name: “あげる／くれる／もらう”,   badge: “green”  },
+{ name: “〜てあげる／くれる／もらう”, badge: “green” },
+{ name: “敬語の授受動詞”,           badge: “orange” },
+{ name: “〜ことになっている”,       badge: “purple” },
+{ name: “ようになる vs ようにする”, badge: “teal”   },
+{ name: “N2複合文法”,               badge: “red”    },
+];
+
+// ── STATE ──
+var state = {
+view: “menu”,
+modeLabel: “”,
+questions: [],
+current: 0,
+selected: null,
+showResult: false,
+correctCount: 0,
+wrongCount: 0,
+answers: [],
+wrongIds: JSON.parse(localStorage.getItem(“wrongIds_v3”) || “[]”),
+};
+
+function saveWrong() {
+localStorage.setItem(“wrongIds_v3”, JSON.stringify(state.wrongIds.filter(function(v,i,a){ return a.indexOf(v)===i; })));
+}
+
+function shuffle(arr) {
+var a = arr.slice();
+for (var i = a.length - 1; i > 0; i–) {
+var j = Math.floor(Math.random() * (i + 1));
+var t = a[i]; a[i] = a[j]; a[j] = t;
+}
+return a;
+}
+
+function startDrill(qs, label) {
+state.view = “drill”;
+state.modeLabel = label;
+state.questions = shuffle(qs);
+state.current = 0;
+state.selected = null;
+state.showResult = false;
+state.correctCount = 0;
+state.wrongCount = 0;
+state.answers = [];
+render();
+}
+
+function startWrong() {
+var qs = ALL_QUESTIONS.filter(function(q){ return state.wrongIds.indexOf(q.id) !== -1; });
+if (qs.length === 0) return;
+startDrill(qs, “错题模式”);
+}
+
+function handleSelect(choice) {
+if (state.showResult) return;
+var q = state.questions[state.current];
+var correct = (choice === q.answer);
+state.selected = choice;
+state.showResult = true;
+if (correct) {
+state.correctCount++;
+state.wrongIds = state.wrongIds.filter(function(id){ return id !== q.id; });
+} else {
+state.wrongCount++;
+if (state.wrongIds.indexOf(q.id) === -1) state.wrongIds.push(q.id);
+}
+saveWrong();
+state.answers.push({ correct: correct, choice: choice, question: q });
+render();
+}
+
+function handleNext() {
+if (state.current + 1 >= state.questions.length) {
+state.view = “result”;
+} else {
+state.current++;
+state.selected = null;
+state.showResult = false;
+}
+render();
+}
+
+function goMenu() { state.view = “menu”; render(); }
+
+// ── DOM HELPERS ──
+function el(tag, cls, text) {
+var e = document.createElement(tag);
+if (cls) e.className = cls;
+if (text !== undefined) e.textContent = text;
+return e;
+}
+
+function btn(cls, text, onClick) {
+var b = el(“button”, cls, text);
+b.addEventListener(“click”, onClick);
+return b;
+}
+
+// ── RENDER ──
+function render() {
+var app = document.getElementById(“app”);
+while (app.firstChild) app.removeChild(app.firstChild);
+if (state.view === “menu”) renderMenu(app);
+else if (state.view === “drill”) renderDrill(app);
+else renderResult(app);
+}
+
+function renderMenu(app) {
+var card = el(“div”, “card”);
+card.appendChild(el(“div”, “menu-title”, “日本語文法練習”));
+card.appendChild(el(“div”, “menu-sub”, “N3-N2 · “ + ALL_QUESTIONS.length + “ 道题”));
+
+var wc = state.wrongIds.length;
+if (wc > 0) {
+card.appendChild(el(“div”, “wrong-banner”, “⚠ 错题本中有 “ + wc + “ 道题待复习”));
+}
+
+card.appendChild(el(“div”, “section-label”, “模式”));
+
+var allBtn = btn(“menu-btn”, “”, function(){ startDrill(ALL_QUESTIONS, “全部题目”); });
+allBtn.appendChild(document.createTextNode(“全部题目”));
+var allBadge = el(“span”, “badge”, ALL_QUESTIONS.length + “ 题”);
+allBtn.appendChild(allBadge);
+card.appendChild(allBtn);
+
+var wrongBtn = btn(“menu-btn”, “”, function(){ startWrong(); });
+wrongBtn.appendChild(document.createTextNode(“错题模式”));
+var wrongBadge = el(“span”, “badge badge-red”, wc + “ 题”);
+wrongBtn.appendChild(wrongBadge);
+if (wc === 0) wrongBtn.disabled = true;
+card.appendChild(wrongBtn);
+
+card.appendChild(el(“div”, “section-label”, “按分类练习”));
+
+CATEGORIES.forEach(function(cat) {
+var qs = ALL_QUESTIONS.filter(function(q){ return q.category === cat.name; });
+var catName = cat.name;
+var catBtn = btn(“menu-btn”, “”, function(){ startDrill(qs, catName); });
+catBtn.appendChild(document.createTextNode(cat.name));
+var badgeCls = “badge” + (cat.badge ? “ badge-” + cat.badge : “”);
+catBtn.appendChild(el(“span”, badgeCls, qs.length + “ 题”));
+card.appendChild(catBtn);
+});
+
+app.appendChild(card);
+}
+
+function renderDrill(app) {
+var q = state.questions[state.current];
+var pct = (state.current / state.questions.length) * 100;
+var card = el(“div”, “card”);
+
+// header
+var header = el(“div”, “drill-header”);
+header.appendChild(el(“span”, “drill-mode-label”, state.modeLabel));
+header.appendChild(el(“span”, “drill-progress-text”, (state.current + 1) + “ / “ + state.questions.length));
+card.appendChild(header);
+
+// progress bar
+var bar = el(“div”, “progress-bar”);
+var fill = el(“div”, “progress-fill”);
+fill.style.width = pct + “%”;
+bar.appendChild(fill);
+card.appendChild(bar);
+
+// score
+var scoreRow = el(“div”, “score-row”);
+scoreRow.appendChild(el(“span”, “score-chip score-chip-c”, “✓ “ + state.correctCount));
+scoreRow.appendChild(el(“span”, “score-chip score-chip-w”, “✗ “ + state.wrongCount));
+card.appendChild(scoreRow);
+
+// sentence with blank
+var qBox = el(“div”, “question-box”);
+var sentEl = el(“div”, “sentence”);
+var parts = q.sentence.split(”（　）”);
+sentEl.appendChild(document.createTextNode(parts[0]));
+var blankEl = el(“span”, “blank”);
+if (state.showResult) {
+blankEl.textContent = q.answer;
+blankEl.className = “blank “ + (state.selected === q.answer ? “blank-correct” : “blank-wrong”);
+}
+sentEl.appendChild(blankEl);
+if (parts[1]) sentEl.appendChild(document.createTextNode(parts[1]));
+qBox.appendChild(sentEl);
+card.appendChild(qBox);
+
+// translation hint (before answer)
+if (!state.showResult) {
+card.appendChild(el(“div”, “translation-hint”, “（翻译在答题后显示）”));
+}
+
+// choices
+var choicesDiv = el(“div”, “choices”);
+q.choices.forEach(function(c) {
+var choice = c;
+var cb = btn(“choice-btn”, “”, function(){ handleSelect(choice); });
+cb.textContent = c;
+if (state.showResult) {
+cb.disabled = true;
+if (c === q.answer) cb.className = “choice-btn choice-correct”;
+else if (c === state.selected) cb.className = “choice-btn choice-wrong”;
+}
+choicesDiv.appendChild(cb);
+});
+card.appendChild(choicesDiv);
+
+// hint (before answer)
+if (!state.showResult) {
+card.appendChild(el(“div”, “hint-box”, “💡 “ + q.hint));
+}
+
+// explanation (after answer)
+if (state.showResult) {
+var isCorrect = (state.selected === q.answer);
+var expBox = el(“div”, “exp-box “ + (isCorrect ? “exp-box-correct” : “exp-box-wrong”));
+expBox.appendChild(el(“span”, “exp-icon”, isCorrect ? “✓” : “✗”));
+var expContent = el(“div”);
+expContent.appendChild(el(“div”, “exp-grammar”, “【” + q.grammar + “】”));
+expContent.appendChild(el(“div”, “”, q.explanation));
+var expTrans = el(“div”, “exp-translation”, “📖 “ + q.translation);
+expContent.appendChild(expTrans);
+expBox.appendChild(expContent);
+card.appendChild(expBox);
+
+```
+var isLast = (state.current + 1 >= state.questions.length);
+card.appendChild(btn("btn-blue", isLast ? "查看结果 →" : "下一题 →", handleNext));
+```
+
+}
+
+card.appendChild(btn(“btn-ghost”, “← 返回菜单”, goMenu));
+app.appendChild(card);
+}
+
+function renderResult(app) {
+var total = state.questions.length;
+var score = state.correctCount;
+var pct = Math.round(score / total * 100);
+var emoji = pct >= 80 ? “🎉” : pct >= 60 ? “👍” : “📖”;
+var label = pct >= 80 ? “掌握得很好！” : pct >= 60 ? “不错，继续加油！” : “再多练习一下吧～”;
+var wc = state.wrongIds.length;
+
+var card = el(“div”, “card”);
+card.appendChild(el(“div”, “result-emoji”, emoji));
+card.appendChild(el(“div”, “result-score”, score + “ / “ + total));
+card.appendChild(el(“div”, “result-label”, label));
+
+var lastQs = state.questions;
+var lastLabel = state.modeLabel;
+card.appendChild(btn(“btn-blue”, “再练一次”, function(){ startDrill(lastQs, lastLabel); }));
+if (wc > 0) {
+card.appendChild(btn(“btn-red”, “错题模式（” + wc + “ 题）”, startWrong));
+}
+card.appendChild(btn(“btn-gray”, “返回菜单”, goMenu));
+
+card.appendChild(el(“div”, “review-section-title”, “本次答题回顾”));
+var reviewList = el(“div”, “review-list”);
+state.answers.forEach(function(a) {
+var item = el(“div”, “review-item “ + (a.correct ? “review-item-correct” : “review-item-wrong”));
+item.appendChild(el(“div”, “review-sentence”, a.question.sentence.replace(”（　）”, “「” + a.question.answer + “」”)));
+item.appendChild(el(“div”, “review-translation”, a.question.translation));
+if (!a.correct) {
+item.appendChild(el(“div”, “review-wrong-text”, “你选了「” + a.choice + “」→ 正解：「” + a.question.answer + “」”));
+}
+item.appendChild(el(“div”, “review-exp”, a.question.explanation));
+reviewList.appendChild(item);
+});
+card.appendChild(reviewList);
+app.appendChild(card);
+}
+
+render();
+</script>
+
+</body>
+</html>
